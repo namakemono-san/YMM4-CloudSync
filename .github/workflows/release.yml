@@ -5,6 +5,9 @@ on:
     tags:
       - "v*"
 
+env:
+  PLUGIN_NAME: YMM4CloudSync
+
 jobs:
   build_and_release:
     name: Build and Release
@@ -20,6 +23,17 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
+
+      - name: Setup YMM4
+        id: ymm4
+        uses: ./.github/actions/setup-ymm4
+
+      - name: Resolve version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
 
       - name: Create Google Drive Credentials
         run: |
@@ -41,28 +55,42 @@ jobs:
           Set-Content "YMM4CloudSync.Core/Services/DropboxCredentials.cs" $content
 
       - name: Test
+        shell: pwsh
+        env:
+          YMM4_PATH: ${{ steps.ymm4.outputs.path }}
         run: dotnet test YMM4CloudSync.Tests/YMM4CloudSync.Tests.csproj --configuration Release
 
       - name: Publish
+        shell: pwsh
+        env:
+          YMM4_PATH: ${{ steps.ymm4.outputs.path }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          dotnet publish YMM4CloudSync.Core/YMM4CloudSync.Core.csproj --configuration Release -o publish
-          dotnet publish YMM4CloudSync.YMMX.Core/YMM4CloudSync.YMMX.Core.csproj --configuration Release -o publish
-          dotnet publish YMM4CloudSync.YMMX.Launcher/YMM4CloudSync.YMMX.Launcher.csproj --configuration Release -o publish
+          dotnet publish YMM4CloudSync.Core/YMM4CloudSync.Core.csproj --configuration Release --output publish -p:Version="$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish YMM4CloudSync.YMMX.Core/YMM4CloudSync.YMMX.Core.csproj --configuration Release --output publish -p:Version="$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish YMM4CloudSync.YMMX.Launcher/YMM4CloudSync.YMMX.Launcher.csproj --configuration Release --output publish -p:Version="$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Copy README to publish folder
-        run: Copy-Item ".github\assets\readme.txt" -Destination "publish\readme.txt"
+      - name: Copy README and LICENSE to publish folder
+        shell: pwsh
+        run: |
+          Copy-Item ".github\assets\readme.txt" -Destination "publish\readme.txt"
+          Copy-Item "LICENSE" -Destination "publish\LICENSE"
 
-      - name: Create ZIP
-        run: Compress-Archive -Path "publish\*" -DestinationPath "publish\YMM4CloudSync.zip"
-
-      - name: Rename ZIP to .ymme
-        run: Move-Item publish\YMM4CloudSync.zip publish\YMM4CloudSync.ymme
+      - name: Create ZIP and rename to .ymme
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "publish\*" -DestinationPath "$env:PLUGIN_NAME.zip" -CompressionLevel Optimal
+          Move-Item "$env:PLUGIN_NAME.zip" "$env:PLUGIN_NAME.ymme"
 
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ github.ref_name }}
-          artifacts: publish/YMM4CloudSync.ymme
+          name: ${{ github.ref_name }}
+          artifacts: ${{ env.PLUGIN_NAME }}.ymme
           draft: true
           prerelease: true
