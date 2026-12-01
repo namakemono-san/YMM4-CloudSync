@@ -29,8 +29,8 @@
 
 ## 動作確認済みバージョン
 
-- YukkuriMovieMaker v4.55.1.1
-- YukkuriMovieMaker v4.55.1.1 Lite
+- YukkuriMovieMaker v4.58.0.0
+- YukkuriMovieMaker v4.58.0.0 Lite
 
 ## インストール手順
 

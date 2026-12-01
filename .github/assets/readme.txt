@@ -21,8 +21,8 @@ YMM4 Cloud Sync は、YukkuriMovieMaker4（以下、YMM4）のプロジェクト
 
 ◆ 動作確認済みバージョン
 
-- YukkuriMovieMaker v4.55.1.1
-- YukkuriMovieMaker v4.55.1.1 Lite
+- YukkuriMovieMaker v4.58.0.0
+- YukkuriMovieMaker v4.58.0.0 Lite
 
 ◆ 前提条件
 
