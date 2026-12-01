@@ -85,6 +85,13 @@
 
 環境変数 `YMM4_PATH` に YMM4 のインストールフォルダを設定してからビルドします。
 
+初回は、`YMM4CloudSync.Core/Services/` にある次の 3 つを、末尾の `.example` を外した名前でコピーしてください。
+そのままでもビルドできますが、各サービスと連携するには、コピーしたファイルにクライアント ID などの設定が必要です。
+
+- `GoogleDriveCredentials.cs.example`
+- `OneDriveCredentials.cs.example`
+- `DropboxCredentials.cs.example`
+
 ```bash
 dotnet build -c Release
 ```
