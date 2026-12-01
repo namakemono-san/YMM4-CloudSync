@@ -11,12 +11,15 @@ using YMM4CloudSync.Core.Models;
 using YMM4CloudSync.Core.ViewModels;
 using YMM4CloudSync.Core.Views;
 using YukkuriMovieMaker.Plugin;
+using YukkuriMovieMaker.Plugin.Update;
 
 namespace YMM4CloudSync.Core;
 
 public class Plugin : IToolPlugin, IDisposable
 {
     public string Name => "YMM4 Cloud Sync";
+
+    public IPluginUpdater? Updater { get; } = new GitHubReleasesPluginUpdater<Plugin>("namakemono-san", "YMM4-CloudSync");
 
     public Type ViewModelType => typeof(ToolViewModel);
     public Type ViewType => typeof(ToolView);
