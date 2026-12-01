@@ -313,7 +313,7 @@ public sealed class AssetTabViewModel : INotifyPropertyChanged, IDisposable
         set => SetFilter(ref field, value);
     }
 
-    public bool IsFilteredByType => Criteria.IsFilteredByType;
+    public bool IsFilteredByType => CreateCriteria().IsFilteredByType;
 
     private void SetFilter<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
@@ -340,12 +340,12 @@ public sealed class AssetTabViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private AssetFilterCriteria Criteria => new(
+    private AssetFilterCriteria CreateCriteria() => new(
         SearchQuery, ShowVideo, ShowAudio, ShowImage, ShowText, ShowOther, ShowFolder, DownloadedOnly);
 
     private bool PassesFilter(object candidate)
         => candidate is AssetItemViewModel item
-           && AssetFilter.Matches(Criteria, item.Name, item.IsFolder, item.Category, item.State);
+           && AssetFilter.Matches(CreateCriteria(), item.Name, item.IsFolder, item.Category, item.State);
 
     private void OnServiceChanged(CloudServiceItem? newItem)
     {

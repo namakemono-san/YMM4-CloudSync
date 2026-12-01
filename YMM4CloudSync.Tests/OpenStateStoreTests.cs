@@ -108,7 +108,7 @@ public class OpenStateEntryTests
 {
     private static readonly DateTime Modified = new(2026, 8, 27, 1, 0, 0, DateTimeKind.Utc);
 
-    private static OpenStateEntry Entry => new()
+    private static OpenStateEntry Entry() => new()
     {
         RemoteModifiedTime = Modified,
         RemoteSize = 1234
@@ -117,25 +117,25 @@ public class OpenStateEntryTests
     [Fact]
     public void Matches_WhenBothValuesAreEqual()
     {
-        Assert.True(Entry.Matches(Modified, 1234));
+        Assert.True(Entry().Matches(Modified, 1234));
     }
 
     [Fact]
     public void DoesNotMatch_WhenTheRemoteWasUpdated()
     {
-        Assert.False(Entry.Matches(Modified.AddMinutes(1), 1234));
+        Assert.False(Entry().Matches(Modified.AddMinutes(1), 1234));
     }
 
     [Fact]
     public void DoesNotMatch_WhenTheSizeChanged()
     {
-        Assert.False(Entry.Matches(Modified, 1235));
+        Assert.False(Entry().Matches(Modified, 1235));
     }
 
     [Fact]
     public void DoesNotMatch_WhenTheRemoteHasNoMetadata()
     {
-        Assert.False(Entry.Matches(null, null));
+        Assert.False(Entry().Matches(null, null));
     }
 
     [Fact]

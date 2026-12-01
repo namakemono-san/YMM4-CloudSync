@@ -29,8 +29,8 @@
 
 ## 動作確認済みバージョン
 
-- YukkuriMovieMaker v4.55.1.1
-- YukkuriMovieMaker v4.55.1.1 Lite
+- YukkuriMovieMaker v4.58.0.0
+- YukkuriMovieMaker v4.58.0.0 Lite
 
 ## インストール手順
 
@@ -68,7 +68,9 @@
 
 ### プラグインが読み込まれていない場合
 
-- YukkuriMovieMaker のバージョンが 4.55.1.1 以降か確認してください。
+- YukkuriMovieMaker のバージョンが、動作確認済みバージョン以降か確認してください。
+- `user\plugin\YMM4CloudSync\` に `YMM4CloudSync.Core.dll` が配置されているか確認してください。
+- 旧バージョンの DLL が同じフォルダに残っていると二重に読み込まれます。不要な DLL は削除してください。
 - インストール時にエラーが発生していなかったか確認してください。
 - 必要に応じて YMM4 を再起動してください。
 
@@ -79,9 +81,31 @@
 
 詳細は [`CONTRIBUTING.md`](CONTRIBUTING.md) を参照してください。
 
+### ビルド
+
+環境変数 `YMM4_PATH` に YMM4 のインストールフォルダを設定してからビルドします。
+
+初回は、`YMM4CloudSync.Core/Services/` にある次の 3 つを、末尾の `.example` を外した名前でコピーしてください。
+そのままでもビルドできますが、各サービスと連携するには、コピーしたファイルにクライアント ID などの設定が必要です。
+
+- `GoogleDriveCredentials.cs.example`
+- `OneDriveCredentials.cs.example`
+- `DropboxCredentials.cs.example`
+
+```bash
+dotnet build -c Release
+```
+
+ビルド後、プラグインは `%YMM4_PATH%\user\plugin\YMM4CloudSync\` へ自動配置されます。
+
 ## ライセンス
 
-- 本プラグインのソースコードおよび配布物のライセンスは、本リポジトリ内の `LICENSE` ファイルをご覧ください。
+[MIT LICENSE](LICENSE)
+
+このソフトウェアを無制限で使用することができます  
+商用、非商用、改変、再配布なども許可されます  
+ただし、著作権表示と英語のライセンス全文を目に留まる場所に配置してください  
+このソフトウェアの使用によって発生したいかなる損害にも責任を負いません
 
 ## 謝辞
 
