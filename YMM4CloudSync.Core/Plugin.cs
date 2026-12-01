@@ -3,9 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using System.Windows;
-using System.Windows.Threading;
 using YMM4CloudSync.Core.Commons.Configuration;
-using YMM4CloudSync.Core.Commons.Network;
 using YMM4CloudSync.Core.Commons.Utilities;
 using YMM4CloudSync.Core.Models;
 using YMM4CloudSync.Core.ViewModels;
@@ -59,11 +57,6 @@ public class Plugin : IToolPlugin, IDisposable
                 Debug.WriteLine($"[YMM4CS][CleanUp] Failed to start cleanup task: {ex.Message}");
             }
         });
-
-        if (settings.EnableUpdateCheck)
-        {
-            ScheduleUpdateCheck();
-        }
     }
 
     public void Dispose()
@@ -146,60 +139,6 @@ public class Plugin : IToolPlugin, IDisposable
         }
     }
 
-    private static void ScheduleUpdateCheck()
-    {
-        var app = Application.Current;
-
-        if (app == null)
-        {
-            Debug.WriteLine("[YMM4CS][Update] No WPF application; skipping update check.");
-            return;
-        }
-
-        app.Dispatcher.InvokeAsync(() =>
-        {
-            var main = app.MainWindow;
-
-            if (main is { IsLoaded: false })
-            {
-                void OnMainWindowLoaded(object sender, RoutedEventArgs e)
-                {
-                    main.Loaded -= OnMainWindowLoaded;
-                    _ = RunUpdateCheckAsync();
-                }
-
-                main.Loaded += OnMainWindowLoaded;
-                return;
-            }
-
-            _ = RunUpdateCheckAsync();
-        }, DispatcherPriority.ApplicationIdle);
-    }
-
-    private static async Task RunUpdateCheckAsync()
-    {
-        try
-        {
-            var checker = new UpdateChecker();
-            var info = await checker.CheckForUpdatesAsync();
-
-            if (info == null) return;
-
-            var window = new UpdateNotificationWindow(info);
-
-            var owner = Application.Current?.MainWindow;
-            if (owner != null && !ReferenceEquals(owner, window))
-                window.Owner = owner;
-
-            window.ShowDialog();
-        }
-        catch (Exception ex)
-        {
-            SentryReporter.Capture(ex);
-            Debug.WriteLine($"[YMM4CS][Update] Update check failed: {ex.Message}");
-        }
-    }
-    
     private void CheckFileAssociation(UserSettings settings)
     {
         if (_ymmxFileExtension.IsRegistered()) return;
