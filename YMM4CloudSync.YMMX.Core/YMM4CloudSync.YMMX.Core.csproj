@@ -11,6 +11,7 @@
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <OutDir>$(MSBuildThisFileDirectory)..\build\$(Configuration)\</OutDir>
+    <Ymm4PluginName>YMM4CloudSync</Ymm4PluginName>
   </PropertyGroup>
   
 </Project>
