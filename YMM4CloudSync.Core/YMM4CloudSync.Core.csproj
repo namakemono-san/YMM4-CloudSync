@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\YMM4CloudSync.YMMX.Core\YMM4CloudSync.YMMX.Core.csproj">
@@ -12,32 +12,28 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
-    <DebugType>none</DebugType>
-    <DebugSymbols>false</DebugSymbols>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <OutDir>$(SolutionDir)build\$(Configuration)\</OutDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\build\$(Configuration)\</OutDir>
+    <UsesYmm4>true</UsesYmm4>
   </PropertyGroup>
 
-  <ItemGroup Condition="Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
-    <Reference Include="YukkuriMovieMaker.Plugin"
-               HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll"
-               Private="false" ExcludeAssets="runtime" />
-    <Reference Include="YukkuriMovieMaker.Controls"
-               HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Controls.dll"
-               Private="false" ExcludeAssets="runtime" />
-  </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
 
-  <ItemGroup Condition="!Exists('$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll')">
-    <Reference Include="YukkuriMovieMaker.Plugin"
-               HintPath="..\libs\YukkuriMovieMaker.Plugin.dll"
-               Private="false" ExcludeAssets="runtime" />
-    <Reference Include="YukkuriMovieMaker.Controls"
-               HintPath="..\libs\YukkuriMovieMaker.Controls.dll"
-               Private="false" ExcludeAssets="runtime" />
+  <PropertyGroup Condition="'$(Configuration)' != 'Debug'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="YukkuriMovieMaker.Plugin" HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Plugin.dll" Private="false" ExcludeAssets="runtime" />
+    <Reference Include="YukkuriMovieMaker.Controls" HintPath="$(YMM4_PATH)\YukkuriMovieMaker.Controls.dll" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>
@@ -89,17 +85,5 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-
-  <Target Name="PostBuild" AfterTargets="Build">
-    <ItemGroup>
-      <BuildArtifacts Include="$(OutDir)**\*.*" />
-      <DeployDest Include="@(BuildArtifacts->'$(YMM4_PATH)\user\plugin\YMM4CloudSync\%(RecursiveDir)%(Filename)%(Extension)')" />
-      <DeployDirs Include="@(DeployDest->'$([System.IO.Path]::GetDirectoryName(%(Identity)))')" />
-    </ItemGroup>
-
-    <Copy SourceFiles="@(BuildArtifacts)"
-          DestinationFiles="@(DeployDest)"
-          SkipUnchangedFiles="true" />
-  </Target>
 
 </Project>
