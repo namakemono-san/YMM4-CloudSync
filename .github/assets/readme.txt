@@ -1,6 +1,6 @@
 ◆ YMM4 Cloud Sync
 
-YMM4 Cloud Sync は、YukkuriMovieMaker4（以下、YMM4）のプロジェクトを
+YMM4 Cloud Sync は、ゆっくりMovieMaker4（以下、YMM4）のプロジェクトを
 クラウドストレージと同期・管理するためのプラグインです。
 
 ◆ 主な機能
